@@ -60,6 +60,23 @@ Decision rule fixed before the run: adopt only if false alarms clearly lower AND
 3× higher, recall lower). Paired bootstrap of the frame-AUROC difference vs run 3: −0.404 to +0.002 (95 %), i.e. not
 statistically clear on its own with 13 potholes; the rejection rests on the pre-set rule, not on AUROC alone.
 
+**In-domain fine-tuning, attempt 2** (3 Dec, notebook 04, same 2-fold spatial cross-validation on the **509-frame** set;
+start = BharatPotHole model; 20 epochs per fold, imgsz 960, AdamW lr 0.0005, batch 8; each fold trains on Bharat images +
+that fold's IDD frames ×8; best.pt chosen on 600 Bharat validation images, never on IDD) – file `finetune_v2_eval.txt`,
+weights `runs/cv/yolo11n_iddft_v2_fold0|1/`
+
+| Model on the same 509 IDD frames (61 potholes) | AP@0.1 | AP@0.3 | found@0.25 | false potholes /100 frames | frame AUROC |
+|---|---|---|---|---|---|
+| BharatPotHole model fine-tuned on IDD (cross-val, 960) | 0.132 | 0.112 | 4/61 | 2.36 | 0.724 |
+| Run 3 (1280) – **final detector** | **0.222** | **0.204** | **13/61** | **1.77** | **0.735** |
+| BharatPotHole model (960, stretched) | 0.054 | 0.045 | 9/61 | 17.68 | 0.639 |
+
+Same pre-set rule (adopt only if false alarms clearly lower AND recall not lower than run 3) → **not adopted**: more false
+potholes (2.36 vs 1.77 /100 frames) and fewer found (4 vs 13 of 61). Frame-AUROC difference vs run 3: −0.078 to +0.057
+(paired bootstrap over frames, 95 %) – not different; vs the Bharat model it starts from: +0.018 to +0.154 – better. So
+in-domain fine-tuning clearly improves the Bharat model on IDD, but not to the level of run 3, which stays the final
+detector. (This bootstrap resamples single frames, not 30 m blocks, so its intervals are somewhat too narrow.)
+
 **Error taxonomy** (26 Nov, notebook 02 §9, run 3, size 1280, conf ≥ 0.25) – files `error_taxonomy/errors.csv`,
 `false_alarms.jpg`, `missed.jpg`, `figure_2x2.jpg`: 2 correct, 11 missed (9 clearly visible, 2 small/distant),
 3 false alarms (2 on labelled cracks, 1 on a labelled manhole).
