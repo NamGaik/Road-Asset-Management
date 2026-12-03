@@ -154,7 +154,7 @@ resurface) – file `summary_upto_4lakh.csv`:
 Honest reading: under weights it was not optimised for, the safety-weighted plan is never worse than a deterministic
 baseline at any budget ≤ ₹4 lakh, but the margin is small (≈0.5 points over the greedy heuristic, ≈2.5–3 points over
 worst-first and condition-only). The +38.4 % of §4 is the largest gap of the five budgets, against the weakest
-deterministic baseline. On the unweighted pothole-detection measure the worst-first rule is better at most budgets.
+deterministic baseline. On the unweighted pothole-detection measure the worst-first rule is better at 9 of the 21 budgets ≤ ₹4 lakh and equal at the other 12 (mean 43.9 vs 41.5).
 Most of the value over random comes from treating damaged stretches first at all.
 
 ## 5. RAG
