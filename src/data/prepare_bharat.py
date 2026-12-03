@@ -2,7 +2,7 @@
 Prepare the BharatPotHole dataset (Kaggle / Roboflow export, YOLOv8 format, ONE class: pothole) for training,
 and print statistics so you can compare it with your own IDD labels BEFORE spending GPU time.
 
-Facts from its own data.yaml / README: 7,074 images, 1 class, license CC BY 4.0 (credit the authors),
+Facts from its own data.yaml / README: 7,074 images, 1 class, README says CC BY 4.0 but the Kaggle page lists CC BY-SA 4.0 - we follow CC BY-SA 4.0 (credit the authors),
 every image RESIZED TO 640x640 BY STRETCHING (16:9 frames are squashed into a square).
 
 Usage:

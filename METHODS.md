@@ -9,7 +9,7 @@ copy the value from there.
 |---|---|---|
 | Model | YOLO11n (Ultralytics 8.4.208), trained on a Colab T4 GPU | `requirements.txt`; notebook 01 |
 | Final detector | "run 3" `yolo11n_multi`: RDD2022 India + other countries (training only), 4 classes: longitudinal crack, transverse crack, alligator crack, pothole | `runs/cv/yolo11n_multi/` |
-| Second detector | `yolo11n_bharat`: BharatPotHole (CC BY 4.0), 1 class pothole | `runs/cv/yolo11n_bharat/` |
+| Second detector | `yolo11n_bharat`: BharatPotHole (CC BY-SA 4.0, per its Kaggle page), 1 class pothole | `runs/cv/yolo11n_bharat/` |
 | Training settings (epochs, image size, batch, optimiser, learning rate, augmentation) | Exactly as used: | `runs/cv/<run>/args.yaml` (written by Ultralytics for every run) |
 | Training curves, confusion matrix | | `runs/cv/<run>/results.csv`, `results.png`, `confusion_matrix.png` |
 | Test-split metrics (mAP50, mAP50-95, precision, recall, speed) | | `runs/cv/<run>_test_metrics.json` |

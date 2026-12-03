@@ -24,6 +24,24 @@ File → Download .ipynb, or re-run the cell with `| tee` into `outputs/` – se
 
 \* = model tested on its own dataset. IDD evaluated at image size 1280.
 
+**Re-evaluation on the larger IDD test set with 95 % bootstrap intervals** (3 Dec 2026, notebook 04 §A3, T4) – file
+`paper/cross_eval_ci.csv`. IDD = the original 198 frames + 311 new frames (second label pack, 3 labellers, labels not
+independently reviewed) = 509 frames, 61 pothole boxes in 57 frames. The new frames are dense (a few metres apart), so
+the same pothole often appears in several frames; the IDD bootstrap therefore resamples ~30 m blocks of each drive
+(`--block-frames 80`, 0.38 m per frame number), not single frames. 1,000 resamples, seed 0, same metric code as above.
+
+| Model ↓ / test set → | RDD2022 India (1,155 img, 522 potholes) | BharatPotHole (662 img, 1,150) | IDD (509 frames, 61 pothole boxes) |
+|---|---|---|---|
+| Run 3 – AP@0.5 [95 %] | **0.405*** [0.370, 0.451] | 0.014 [0.007, 0.026] | **0.177** [0.075, 0.303] |
+| Run 3 – frame AUROC [95 %] | 0.957 [0.944, 0.969] | 0.645 [0.602, 0.686] | 0.735 [0.631, 0.821] |
+| BharatPotHole – AP@0.5 [95 %] | 0.038 [0.023, 0.059] | **0.511*** [0.471, 0.550] | 0.020 [0.001, 0.088] |
+| BharatPotHole – frame AUROC [95 %] | 0.742 [0.710, 0.776] | 0.962 [0.947, 0.975] | 0.617 [0.500, 0.718] |
+
+RDD and BharatPotHole values are identical to the 26 Nov table (reproducible). Reading: the drop of run 3 from its own
+test set to IDD is outside both intervals (domain gap); run 3 is the better detector on IDD (the BharatPotHole model's
+AUROC interval reaches chance, 0.5). The IDD AP of run 3 (0.177 vs 0.097 on the 198 frames) is a different, larger test
+set, not a better model. Seed repeats and run 4 were not finished in time: single training runs.
+
 **Technique comparison on the 198 IDD frames, run 3** (notebook 01 §11, log) – pothole AP@IoU0.1 / frame AUROC:
 size 1280 0.113 / 0.743 · size 1920 0.104 / 0.707 · 1280+TTA 0.108 / 0.725 · road-only 640 tiles 0.061 / 0.665 ·
 tiles ×1.5 0.059 / 0.680. Size 1280 chosen for the inventory.
