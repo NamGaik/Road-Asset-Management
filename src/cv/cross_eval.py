@@ -18,6 +18,8 @@ Usage (Colab, T4 recommended):
   --model  name=weights:imgsz:home_set   (home_set = the test set from the model's own training data, for marking)
 """
 import argparse
+import math
+import random
 from pathlib import Path
 
 import pandas as pd
@@ -68,6 +70,30 @@ def score(preds, frames):
     return {"images": len(frames), "potholes": n_pot, "AP@0.5": ap5, "AP@0.3": ap3, "frame_AUROC": auc}
 
 
+def bootstrap_ci(preds, frames, n=1000, seed=0, iou_thr=0.5):
+    """95% percentile intervals for pothole AP@iou_thr and frame AUROC, resampling IMAGES with replacement.
+    With few potholes (e.g. 13 on IDD) the intervals are wide - that is the honest message, report them."""
+    rnd = random.Random(seed)
+    keys = list(frames)
+    aps, aucs = [], []
+    for _ in range(n):
+        s = [rnd.choice(keys) for _ in keys]
+        sub = {f"{i}": frames[k] for i, k in enumerate(s)}
+        sp = {f"{i}": preds.get(k, []) for i, k in enumerate(s)}
+        a, _ = average_precision(sp, sub, "pothole", iou_thr)
+        _, u, _, _ = frame_level(sp, sub, "pothole")
+        if not math.isnan(a):
+            aps.append(a)
+        if not math.isnan(u):
+            aucs.append(u)
+
+    def pct(v):
+        v = sorted(v)
+        return (v[int(0.025 * len(v))], v[max(int(0.975 * len(v)) - 1, 0)]) if v else (float("nan"),) * 2
+    (a_lo, a_hi), (u_lo, u_hi) = pct(aps), pct(aucs)
+    return {"AP@0.5_lo": a_lo, "AP@0.5_hi": a_hi, "AUROC_lo": u_lo, "AUROC_hi": u_hi}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", action="append", required=True, help="name=weights:imgsz:home_set")
@@ -76,6 +102,8 @@ def main():
     ap.add_argument("--idd-imgsz", type=int, default=1280, help="image size for the 1920x1080 IDD frames")
     ap.add_argument("--limit", type=int, default=0, help="max images per test set (0 = all)")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--bootstrap", type=int, default=0,
+                    help="N bootstrap resamples of the images -> 95%% intervals for AP@0.5 and frame AUROC (e.g. 1000)")
     ap.add_argument("--out", default="cross_eval.csv")
     a = ap.parse_args()
 
@@ -100,9 +128,13 @@ def main():
             preds, _ = predict_all(w, frames, a.device, size)
             r = {"model": name, "test_set": sname, "imgsz": size,
                  "kind": "within-dataset" if sname == home else "cross-dataset", **score(preds, frames)}
+            if a.bootstrap:
+                r.update(bootstrap_ci(preds, frames, a.bootstrap))
             rows.append(r)
             print(f"  {name:10s} on {sname:7s}: AP@0.5 {r['AP@0.5']:.3f} | AP@0.3 {r['AP@0.3']:.3f} | "
-                  f"frame AUROC {r['frame_AUROC']:.3f}  ({r['kind']})")
+                  f"frame AUROC {r['frame_AUROC']:.3f}  ({r['kind']})"
+                  + (f"  95% AP [{r['AP@0.5_lo']:.3f}, {r['AP@0.5_hi']:.3f}] AUROC [{r['AUROC_lo']:.3f}, {r['AUROC_hi']:.3f}]"
+                     if a.bootstrap else ""))
     df = pd.DataFrame(rows)
     df.to_csv(a.out, index=False)
     print("\n=== Pothole AP@0.5 (rows: model, columns: test set; * = the model's own dataset) ===")
