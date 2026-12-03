@@ -164,7 +164,7 @@ def main(argv=None):
     ap.add_argument("--draws", type=int, default=500)
     ap.add_argument("--random-draws", type=int, default=200)
     ap.add_argument("--save-plans", default=None, help="folder for plan_<method>_<budget>.csv at the paper's budgets "
-                    "(input for expert_compare)")
+                    "(the LLM study in notebook 04 uses plan_mckp_safety_400000.csv)")
     ap.add_argument("--out", default="baselines_out")
     a = ap.parse_args(argv)
     inv = pd.read_csv(a.inventory)

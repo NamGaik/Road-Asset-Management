@@ -45,3 +45,14 @@ def test_bootstrap_interval_of_perfect_predictions_is_a_point(tmp_path):
     preds = {k: [(c, 0.9, b) for c, b in boxes if c == "pothole"] for k, (_, boxes) in fr.items()}
     ci = bootstrap_ci(preds, fr, n=50)
     assert ci["AP@0.5_lo"] == ci["AP@0.5_hi"] == 1.0 and ci["AUROC_lo"] == 1.0
+
+
+def test_near_duplicate_frames_are_grouped():
+    from src.cv.cross_eval import frame_groups
+    keys = ["d2_0001128", "d2_0001136", "d2_0001138", "d2_0001481", "d1_0001130", "other"]
+    g = frame_groups(keys, block=80)          # 1120-1199 is one block of drive d2
+    assert sorted(map(sorted, g)) == sorted([["d2_0001128", "d2_0001136", "d2_0001138"], ["d2_0001481"],
+                                            ["d1_0001130"], ["other"]])
+    spread = [f"d0_{i:07d}" for i in range(0, 2000, 50)]  # evenly spread frames must NOT chain into one group
+    assert len(frame_groups(spread, block=80)) >= 20
+    assert len(frame_groups(keys, 0)) == len(keys)

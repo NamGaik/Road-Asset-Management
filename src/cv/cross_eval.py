@@ -70,14 +70,30 @@ def score(preds, frames):
     return {"images": len(frames), "potholes": n_pot, "AP@0.5": ap5, "AP@0.3": ap3, "frame_AUROC": auc}
 
 
-def bootstrap_ci(preds, frames, n=1000, seed=0, iou_thr=0.5):
-    """95% percentile intervals for pothole AP@iou_thr and frame AUROC, resampling IMAGES with replacement.
-    With few potholes (e.g. 13 on IDD) the intervals are wide - that is the honest message, report them."""
+def frame_groups(keys, block=0):
+    """Group near-duplicate video frames into fixed blocks along each drive: names like d2_0001128 with the same drive
+    and the same frame_number // block form one group (the same pothole seen from nearby positions). Blocks avoid
+    the chaining of a "within gap of the previous frame" rule. block=0 -> every image is its own group. Names without
+    a <drive>_<number> pattern are always their own group."""
+    import re
+    if block <= 0:
+        return [[k] for k in keys]
+    groups = {}
+    for k in keys:
+        m = re.match(r"(.+)_(\d+)$", k)
+        key = (m.group(1), int(m.group(2)) // block) if m else ("", k)
+        groups.setdefault(key, []).append(k)
+    return list(groups.values())
+
+
+def bootstrap_ci(preds, frames, n=1000, seed=0, iou_thr=0.5, block=0):
+    """95% percentile intervals for pothole AP@iou_thr and frame AUROC, resampling IMAGES (or groups of
+    near-duplicate frames, see frame_groups) with replacement. With few potholes the intervals are wide - report them."""
     rnd = random.Random(seed)
-    keys = list(frames)
+    groups = frame_groups(list(frames), block)
     aps, aucs = [], []
     for _ in range(n):
-        s = [rnd.choice(keys) for _ in keys]
+        s = [k for _ in groups for k in rnd.choice(groups)]
         sub = {f"{i}": frames[k] for i, k in enumerate(s)}
         sp = {f"{i}": preds.get(k, []) for i, k in enumerate(s)}
         a, _ = average_precision(sp, sub, "pothole", iou_thr)
@@ -104,6 +120,10 @@ def main():
     ap.add_argument("--device", default=None)
     ap.add_argument("--bootstrap", type=int, default=0,
                     help="N bootstrap resamples of the images -> 95%% intervals for AP@0.5 and frame AUROC (e.g. 1000)")
+    ap.add_argument("--block-frames", type=int, default=0,
+                    help="IDD only: frames of the same drive in the same block of this many frame numbers are resampled "
+                         "together in the bootstrap (near-duplicates of one pothole). IDD: about 0.4 m per frame number, "
+                         "so 80 ~ 30 m. 0 = off")
     ap.add_argument("--out", default="cross_eval.csv")
     a = ap.parse_args()
 
@@ -129,7 +149,9 @@ def main():
             r = {"model": name, "test_set": sname, "imgsz": size,
                  "kind": "within-dataset" if sname == home else "cross-dataset", **score(preds, frames)}
             if a.bootstrap:
-                r.update(bootstrap_ci(preds, frames, a.bootstrap))
+                blk = a.block_frames if sname == "idd" else 0
+                r.update(bootstrap_ci(preds, frames, a.bootstrap, block=blk))
+                r["bootstrap_groups"] = len(frame_groups(list(frames), blk))
             rows.append(r)
             print(f"  {name:10s} on {sname:7s}: AP@0.5 {r['AP@0.5']:.3f} | AP@0.3 {r['AP@0.3']:.3f} | "
                   f"frame AUROC {r['frame_AUROC']:.3f}  ({r['kind']})"
