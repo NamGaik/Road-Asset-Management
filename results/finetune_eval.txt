@@ -1,0 +1,18 @@
+Model classes: {0: 'pothole'} -> compared as {0: 'pothole'}
+Model classes: {0: 'pothole'} -> compared as {0: 'pothole'}
+Model classes: {0: 'longitudinal_crack', 1: 'transverse_crack', 2: 'alligator_crack', 3: 'pothole'} -> compared as {0: 'crack', 1: 'crack', 2: 'crack', 3: 'pothole'}
+Model classes: {0: 'pothole'} -> compared as {0: 'pothole'}
+
+=== Pothole results on the same 198 hand-labelled IDD frames (13 potholes) ===
+model                                          AP@0.1       AP@0.3   found@0.25 falseP/100fr   frameAUROC      frameAP     chanceAP
+IDD fine-tuned (cross-val, 960)                 0.008        0.007         0/13        4.545        0.547        0.100        0.061
+yolo11n_multi (1280)                            0.113        0.112         2/13        1.515        0.743        0.198        0.061
+yolo11n_bharat (960, stretched)                 0.087        0.078         2/13       17.677        0.453        0.166        0.061
+found@0.25 = potholes with a box on them at confidence >= 0.25 | falseP/100fr = false potholes per 100 frames
+
+Frame AUROC difference vs each baseline (paired bootstrap over frames, 95% range):
+  fine-tuned - yolo11n_multi (1280): -0.404 .. +0.002  -> NOT clearly different (range includes 0)
+  fine-tuned - yolo11n_bharat (960, stretched): -0.170 .. +0.312  -> NOT clearly different (range includes 0)
+
+False potholes per 100 frames is the most reliable column: it uses all ~190 pothole-free frames, whereas recall rests on very few potholes.
+Saved /content/idd_cv/crossval_results.json
