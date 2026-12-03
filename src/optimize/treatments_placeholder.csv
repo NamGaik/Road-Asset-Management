@@ -1,0 +1,5 @@
+treatment,cost_per_m,removes_pothole,removes_alligator_crack,removes_longitudinal_crack,removes_transverse_crack,irc_reference,source
+none,0,0,0,0,0,,
+crack_sealing,800,0,0.3,0.8,0.8,,PLACEHOLDER - NOT REAL: replace with PWD Schedule of Rates values
+pothole_patching,1500,0.9,0.2,0,0,,PLACEHOLDER - NOT REAL: replace with PWD Schedule of Rates values
+resurfacing,6000,1.0,1.0,1.0,1.0,,PLACEHOLDER - NOT REAL: replace with PWD Schedule of Rates values

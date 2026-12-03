@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# model weights and datasets are large; stock yolo11n.pt is downloaded automatically by Ultralytics
+*.pt
+*.zip
+datasets/
+runs/
+.ipynb_checkpoints/

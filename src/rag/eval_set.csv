@@ -1,0 +1,60 @@
+query,expected,split
+how should a pothole be repaired,7.5.3.5|10.3.7|10.3.8,dev
+pothole severity small medium large depth width,7.5.3.4,dev
+what causes potholes to form,7.5.3.3,dev
+treatment of alligator cracking,7.3.3.5,dev
+severity levels of alligator cracks,7.3.3.4,dev
+how to treat longitudinal cracks,7.3.4.5,dev
+longitudinal crack severity crack width,7.3.4.4,dev
+treatment of transverse cracks,7.3.5.5,dev
+how are rutting defects repaired,7.4.2.5,dev
+edge breaking treatment shoulder,7.5.4.5,dev
+condition rating thresholds for potholes on rural roads,Table 5.2|5.1,dev
+how often should pavement condition surveys be done,5.3,dev
+order in which roads are prioritised for renewal,9.5,dev
+types of maintenance routine preventive periodic,4.1,dev
+crack sealing warrants and limitations preventive maintenance,Table 8.1|8.2.6,dev
+equipment for pothole patching,11.3|11.2|11.4,dev
+how deep and how wide is a small pothole,7.5.3.4,heldout
+reasons why potholes develop in a bituminous surface,7.5.3.3,heldout
+remedy for map cracking of the pavement,7.3.3.5,heldout
+classification of alligator cracking by severity,7.3.3.4,heldout
+remedial measure for cracks running along the road,7.3.4.5,heldout
+grading longitudinal cracking by width,7.3.4.4,heldout
+frequency of condition surveys of pavements,5.3,heldout
+how to prioritise renewal of road sections within budget,9.5,heldout
+recipe for chocolate cake,NONE,heldout
+who won the football world cup,NONE,heldout
+python programming tutorial for beginners,NONE,heldout
+visa requirements for travel to japan,NONE,heldout
+airport runway lighting standards,NONE,heldout
+"What is the first step in planning pavement maintenance, and what aspects of the existing pavement should be evaluated before deciding the maintenance treatment?",5.1,heldout
+"Besides visual distress, which functional pavement indicators should be considered when making maintenance decisions for highways and urban roads?",5.2,heldout
+What causes alternating heavy and lean lines of bitumen to appear along or across a bituminous road surface?,7.2.3.3,heldout
+What repair is recommended when longitudinal or transverse bitumen streaking is found on a road?,7.2.3.5,heldout
+"What material-related factors can cause a dry, aggregate-deficient hungry surface to develop?",7.2.4.3,heldout
+What conditions can lead to hairline cracks that are less than one millimetre wide in bituminous surfacing?,7.3.2.3,heldout
+What measures does the code recommend to prevent or treat cracking that develops parallel to the outer edge of the pavement?,7.3.6.5,heldout
+What underlying movement causes reflection cracks to appear through a bituminous overlay?,7.3.7.3,heldout
+What construction and material factors can produce regular ripples or corrugations across a bituminous road surface?,7.4.3.3,heldout
+How can corrugations be corrected when the bituminous surface is thin?,7.4.3.5,heldout
+What mix and bonding problems can cause the pavement surface to bulge or shove near places where vehicles brake or accelerate?,7.4.4.3,heldout
+What conditions can cause bitumen to separate from aggregate particles in a bituminous mix?,7.5.1.3,heldout
+Which surface treatments may be used to correct a road surface that is progressively losing fine and coarse aggregates?,7.5.2.5,heldout
+Which existing pavement-condition and operating factors should guide the selection of a preventive maintenance treatment?,8.2.1,heldout
+"When planning a preventive maintenance application, what five checks should be made about current distress, anticipated distress, treatment suitability, timing and cost-effectiveness?",8.2.2,heldout
+"According to Table 8.7, which treatment uses a 10–20 mm gap-graded, polymer-modified layer to improve surface friction?",Table 8.7,heldout
+How should a road renewal programme be planned rather than applying renewals automatically at a fixed interval?,9.2,heldout
+What materials and proportions are specified for sand-bituminous premix patching per 10 square metres?,10.3.6,heldout
+"What is the purpose of applying a slurry seal, and does it add structural strength to a weak pavement?",10.3.5,heldout
+"Which maintenance activities are generally carried out manually, and which can be performed efficiently using mechanized methods?",11.1,heldout
+"In summer, black binder rises to the road surface and leaves it shiny, sticky and slippery. What treatment does the code recommend for a small affected area?",7.2.1.5,heldout
+The road looks polished and becomes dangerously slippery whenever it rains. What type of resurfacing or surface treatment can restore grip?,7.2.2.5,heldout
+Fine cracks appear and the road looks dry because there is not enough bitumen holding the small stones. What treatment can be applied?,7.2.4.5,heldout
+A road has isolated low spots where rainwater collects and vehicles experience an uncomfortable dip. How should these shallow low areas be corrected?,7.4.5.5,heldout
+"A thin, quick-setting treatment is needed on a structurally sound but polished road to improve skid resistance and seal fine or medium cracks. Which treatment described by the code is suitable?",10.3.4,heldout
+What reinforcement ratio should be used when designing an RCC bridge deck?,NONE,heldout
+How should the signal cycle length be calculated at a busy urban intersection?,NONE,heldout
+How can the hydraulic capacity of a roadside culvert be calculated for a design storm?,NONE,heldout
+Which cricket bat is best for a professional opening batter?,NONE,heldout
+What is the step-by-step recipe for making paneer butter masala?,NONE,heldout

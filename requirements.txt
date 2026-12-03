@@ -1,0 +1,11 @@
+# Versions used for the reported results (Colab, Nov 2026)
+ultralytics==8.4.208   # YOLO11 detectors
+transformers           # GenAI step (Qwen2.5-1.5B-Instruct); Colab's preinstalled version was used
+pandas
+numpy
+pyyaml
+pypdf                  # IRC PDF -> clause index
+folium                 # damage map
+pillow
+pytest
+# rfdetr[train,loggers]==1.11.2   # optional: RF-DETR experiment, never run
