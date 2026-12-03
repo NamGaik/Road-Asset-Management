@@ -93,3 +93,22 @@ your real data to confirm.
   Colab on 24-30 Nov and their results are in RESULTS.md.
 - src/optimize/treatments.csv now holds the Maharashtra PWD SSR 2022-23 catalogue (the costs used for all reported
   plans); the old placeholder file is kept as treatments_placeholder.csv for reference only.
+
+## 3 Dec: paper preparation (reviewer-proofing)
+- `src/optimize/baselines.py`: worst-first, worst-first-resurface, greedy benefit-per-rupee and random baselines next to the
+  two knapsack plans; full budget curve (34 budgets); scores under unseen weights and with no weights (pothole detections
+  treated); summaries over all budgets and over budgets <= Rs 4 lakh. RUN on the repository data: results in
+  `results/baselines/` and RESULTS.md §4b (the gain over simple baselines is small - see there).
+  `scripts/plot_budget_curve.py` draws the paper figure.
+- `src/optimize/expert_compare.py`: blind, shuffled rating sheet for 1-2 engineers (`results/expert/expert_ratings.csv`,
+  18 damaged stretches) and the comparison (top-k overlap with each plan, Kendall tau-b between engineers). Needs people.
+- `src/cv/cross_eval.py --bootstrap N`: 95 % bootstrap intervals (images resampled) for AP@0.5 and frame AUROC.
+- `src/cv/train.py --optimizer`: fix the optimizer for seed repeats (runs 1 and 3 had 'auto' pick different ones);
+  `src/cv/seed_summary.py`: mean +- sd over seeds (metrics JSONs or cross_eval rows named <model>_s<seed>).
+- `src/data/make_label_pack.py --exclude-index`: a second label pack that skips frames already labelled and their
+  neighbours (default 10 m).
+- `src/rag/llm_report.py --load-4bit`: 7B models on a T4. `src/rag/faithfulness_agreement.py`: blind rating sheet
+  across models, Cohen's kappa (plain and linear-weighted) between two raters.
+- `notebooks/04_paper_experiments.ipynb`: the GPU and human steps above in one Colab notebook, plus an evidence-collection
+  cell. NOT run here (no GPU, data or IRC PDF in this environment).
+- 53 tests (8 new).

@@ -8,9 +8,11 @@ Modules talk through CSV files, so each teammate works in their own folder.
 | `src/cv/` | RDD2022 → YOLO conversion (`rdd4` classes, or `idd4` = crack/manhole/patch/pothole), training, model comparison | `01_daily_training` |
 | `src/data/` | IDD loader (frames → stretches), label pack for Label Studio, Mapillary, BharatPotHole | `01_daily_training` |
 | `src/pipeline/` | `detect_stretches` (inventory), `eval_labels` (score on your hand labels), `ground_plane` + `calibrate_ground` (pothole width in metres), `schema` (class names → table columns) | `02_final_pipeline` |
-| `src/optimize/` | safety-weighted multiple-choice-knapsack optimizer + robustness check | `02_final_pipeline` |
+| `src/optimize/` | safety-weighted multiple-choice-knapsack optimizer + robustness check; `baselines` (budget curve vs simple rules), `expert_compare` (engineer check) | `02_final_pipeline`, `04_paper_experiments` |
 | `src/rag/` | clause index, structured + BM25 retrieval, retrieval evaluation, cited report | `02_final_pipeline` |
-| `tests/` | `python -m pytest -q tests` (26 tests, about 2 s, no GPU needed) | – |
+| `tests/` | `python -m pytest -q tests` (53 tests, about 3 s, no GPU needed) | – |
+
+Paper preparation: see `PAPER_PLAN.md` and `notebooks/04_paper_experiments.ipynb`.
 
 ## The stretch table (the contract between modules)
 Always present: `stretch_id, drive, length_m, start/end lat-lon, frames_sampled, low_coverage, pothole_frame_share,

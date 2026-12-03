@@ -84,6 +84,44 @@ At ₹1 lakh the safety plan patches d0-S010, d2-S004, d2-S005, d2-S010; the con
 patches d0-S004 (traffic 0.63×), d2-S004, d2-S005, leaving the busiest (d2-S010, 1.22×) and most vulnerable (d0-S010,
 0.81) stretches' potholes untreated.
 
+## 4b. Optimizer vs simple baselines, full budget curve (3 Dec 2026, CPU, this repository) – files `results/baselines/`
+
+Run: `python -m src.optimize.baselines --inventory results/stretch_inventory.csv --risk results/stretch_risk.csv
+--out results/baselines --save-plans results/baselines/plans` (log `run_log.txt`; figure `budget_curve.png/.pdf`).
+Same 37 stretches, costs, exposure and removal assumptions as §4; every method checks the budget with the same
+₹1,000-rounded costs; 34 budgets (log grid ₹10,000 → ₹69.3 lakh plus the five budgets of §4).
+"unseen" = mean over 500 random hazard-weight/exposure re-weightings (seed 7) of the safety risk removed, % of that
+draw's maximum (plans fixed, so no method was optimised for it). "pothole det." = pothole detections on treated stretches ×
+removal effectiveness (no weights at all).
+
+At ₹1,00,000 (% of maximum):
+
+| Method | Stretches treated | Safety (own objective) | Unseen weights | Pothole det. | Condition |
+|---|---|---|---|---|---|
+| Safety-weighted knapsack (ours) | 4 | **46.7** | **45.0** | 50.2 | 40.0 |
+| Greedy safety-per-rupee | 4 | 46.7 (same plan) | 45.0 | 50.2 | 40.0 |
+| Worst-first rule (standard treatment) | 4 | 40.5 | 39.3 | **52.3** | 41.4 |
+| Condition-only knapsack (§4 baseline) | 7 | 33.8 | 33.7 | 44.0 | **42.5** |
+| Random order (mean of 200) | 6 | 20.5 | 20.4 | 21.7 | 19.2 |
+| Worst-first, resurface | 0 (nothing fits) | 0 | 0 | 0 | 0 |
+
+Mean over budgets ≤ ₹4 lakh (21 budgets; above that the rule-based methods stop spending because they never
+resurface) – file `summary_upto_4lakh.csv`:
+
+| Method | Unseen weights | Pothole det. | Ours ≥ method (unseen), share of budgets |
+|---|---|---|---|
+| Safety-weighted knapsack (ours) | **38.9** | 41.5 | – |
+| Greedy safety-per-rupee | 38.3 | 40.4 | 100 % |
+| Worst-first rule | 36.3 | **43.9** | 100 % |
+| Condition-only knapsack | 36.1 | 42.1 | 100 % |
+| Random order | 25.2 | 27.3 | 90 % |
+
+Honest reading: under weights it was not optimised for, the safety-weighted plan is never worse than a deterministic
+baseline at any budget ≤ ₹4 lakh, but the margin is small (≈0.5 points over the greedy heuristic, ≈2.5–3 points over
+worst-first and condition-only). The +38.4 % of §4 is the largest gap of the five budgets, against the weakest
+deterministic baseline. On the unweighted pothole-detection measure the worst-first rule is better at most budgets.
+Most of the value over random comes from treating damaged stretches first at all.
+
 ## 5. RAG
 
 | Result | Value | Evidence |

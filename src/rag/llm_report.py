@@ -149,17 +149,22 @@ class MockGenerator:
 
 
 class HFGenerator:
-    def __init__(self, name, max_new_tokens=230):
+    def __init__(self, name, max_new_tokens=230, load_4bit=False):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.tok = AutoTokenizer.from_pretrained(name)
         dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+        self.max_new = max_new_tokens
+        if load_4bit:      # 7B-class models on a 16 GB T4 (needs: pip install bitsandbytes accelerate)
+            from transformers import BitsAndBytesConfig
+            q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.float16, bnb_4bit_quant_type="nf4")
+            self.model = AutoModelForCausalLM.from_pretrained(name, quantization_config=q, device_map="auto").eval()
+            return
         try:
             self.model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype)          # newer transformers
         except TypeError:
             self.model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=dtype)    # older transformers
         self.model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
-        self.max_new = max_new_tokens
 
     def __call__(self, system, user):
         import torch
@@ -174,8 +179,8 @@ class HFGenerator:
         return self.tok.decode(out[0, n_in:], skip_special_tokens=True).strip()
 
 
-def make_generator(name):
-    return MockGenerator(name.split(":", 1)[1]) if name.startswith("mock:") else HFGenerator(name)
+def make_generator(name, load_4bit=False):
+    return MockGenerator(name.split(":", 1)[1]) if name.startswith("mock:") else HFGenerator(name, load_4bit=load_4bit)
 
 
 # ------------------------------------------------------------------ main
@@ -204,6 +209,7 @@ def main():
     ap.add_argument("--plan", default=None)
     ap.add_argument("--risk", default=None)
     ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--load-4bit", action="store_true", help="4-bit quantised loading (bitsandbytes) for 7B models on a T4")
     ap.add_argument("--out", default="report_llm.md")
     a = ap.parse_args()
 
@@ -212,7 +218,7 @@ def main():
     chunks = {c["id"]: c for c in load_chunks(a.index)}
     plan = pd.read_csv(a.plan).set_index("stretch_id") if a.plan else None
     risk = pd.read_csv(a.risk).set_index("stretch_id") if a.risk and Path(a.risk).exists() else None
-    gen = make_generator(a.model)
+    gen = make_generator(a.model, a.load_4bit)
     print(f"model: {a.model}")
 
     lines = ["# Maintenance justification (generated, grounded and checked)", "",

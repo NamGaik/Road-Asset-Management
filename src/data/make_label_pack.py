@@ -71,6 +71,19 @@ def pick_frames(frames: pd.DataFrame, n: int, min_speed_kmph: float) -> pd.DataF
     return pd.concat(picked).reset_index(drop=True)
 
 
+def drop_near(frames: pd.DataFrame, exclude: pd.DataFrame, gap_m: float) -> pd.DataFrame:
+    """remove frames within gap_m (along the drive) of an already-labelled frame, so a second label pack adds NEW
+    places, not near-duplicates of the first 198 frames"""
+    keep = np.ones(len(frames), dtype=bool)
+    ex = exclude.merge(frames[["drive", "image_idx", "cum_dist_m"]], on=["drive", "image_idx"], how="inner")
+    for drive, g in ex.groupby("drive"):
+        m = (frames["drive"] == drive).to_numpy()
+        d = frames.loc[m, "cum_dist_m"].to_numpy()
+        near = (np.abs(d[:, None] - g["cum_dist_m"].to_numpy()[None, :]) <= gap_m).any(axis=1)
+        keep[np.flatnonzero(m)[near]] = False
+    return frames[keep]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", required=True, help="frames.csv from src.data.idd_loader")
@@ -78,10 +91,19 @@ def main():
     ap.add_argument("--out", default="label_pack")
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--min-speed", type=float, default=3.0, help="skip frames slower than this (km/h)")
+    ap.add_argument("--exclude-index", nargs="*", default=[],
+                    help="index.csv of earlier label packs: their frames (and frames within --exclude-gap-m) are skipped")
+    ap.add_argument("--exclude-gap-m", type=float, default=10.0)
     args = ap.parse_args()
 
     frames = pd.read_csv(args.frames, dtype={"image_idx": str})
     frames["image_idx"] = frames["image_idx"].str.zfill(7)
+    if args.exclude_index:
+        ex = pd.concat([pd.read_csv(p, dtype={"image_idx": str}) for p in args.exclude_index])
+        ex["image_idx"] = ex["image_idx"].str.zfill(7)
+        before = len(frames)
+        frames = drop_near(frames, ex[["drive", "image_idx"]], args.exclude_gap_m)
+        print(f"excluded {before - len(frames)} frames at or within {args.exclude_gap_m:g} m of {len(ex)} labelled frames")
     pick = pick_frames(frames, args.n, args.min_speed)
 
     primary = Path(args.idd_root) / "primary"

@@ -70,6 +70,7 @@ def train_ultralytics(args, name, out_dir):
         model = YOLO(args.model)
         model.train(data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=args.batch,
                     project=project, name=name, seed=args.seed, patience=args.patience,
+                    optimizer=args.optimizer, deterministic=True,
                     exist_ok=True, plots=True)
         save_dir = Path(model.trainer.save_dir)      # ask Ultralytics where it actually saved
     if save_dir.resolve() != out_dir.resolve():
@@ -135,6 +136,9 @@ def main():
     ap.add_argument("--project", default="runs/cv")
     ap.add_argument("--name", default=None)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--optimizer", default="auto",
+                    help="YOLO optimizer (auto / SGD / AdamW ...). Fix it (e.g. AdamW) for seed repeats: 'auto' picked "
+                         "different optimizers for runs 1 and 3")
     ap.add_argument("--eval-only", action="store_true",
                     help="YOLO: skip training, evaluate <project>/<name>/weights/best.pt on the test split")
     ap.add_argument("--resume", action="store_true",
@@ -150,6 +154,7 @@ def main():
     result = train_rfdetr(args, name, out_dir) if is_rfdetr else train_ultralytics(args, name, out_dir)
     result.update({"model": args.model, "framework": "rfdetr" if is_rfdetr else "ultralytics",
                    "epochs_requested": args.epochs, "seed": args.seed,
+                   "optimizer": None if is_rfdetr else args.optimizer,
                    "train_plus_eval_minutes": round((time.time() - t0) / 60, 1)})
 
     out = Path(args.project) / f"{name}_test_metrics.json"

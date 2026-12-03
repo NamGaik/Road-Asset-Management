@@ -37,3 +37,11 @@ def test_bharat_layout_and_polygon_rows(tmp_path):
     assert sum(c == "pothole" for _, b in fr.values() for c, _ in b) == 3     # 2 boxes + 1 polygon
     s = score({}, fr)
     assert s["AP@0.5"] == 0.0 and s["frame_AUROC"] == 0.5                       # no predictions = chance
+
+
+def test_bootstrap_interval_of_perfect_predictions_is_a_point(tmp_path):
+    from src.cv.cross_eval import bootstrap_ci
+    fr = load_yolo_split(_set(tmp_path, "rdd"), "test")
+    preds = {k: [(c, 0.9, b) for c, b in boxes if c == "pothole"] for k, (_, boxes) in fr.items()}
+    ci = bootstrap_ci(preds, fr, n=50)
+    assert ci["AP@0.5_lo"] == ci["AP@0.5_hi"] == 1.0 and ci["AUROC_lo"] == 1.0

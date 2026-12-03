@@ -8,4 +8,6 @@ pypdf                  # IRC PDF -> clause index
 folium                 # damage map
 pillow
 pytest
+matplotlib            # paper figure (scripts/plot_budget_curve.py)
+# bitsandbytes accelerate   # optional: 4-bit loading of 7B models in llm_report --load-4bit
 # rfdetr[train,loggers]==1.11.2   # optional: RF-DETR experiment, never run
