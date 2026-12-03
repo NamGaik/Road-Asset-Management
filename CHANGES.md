@@ -112,3 +112,9 @@ your real data to confirm.
 - `notebooks/04_paper_experiments.ipynb`: the GPU and human steps above in one Colab notebook, plus an evidence-collection
   cell. NOT run here (no GPU, data or IRC PDF in this environment).
 - 53 tests (8 new).
+
+## 3 Dec (2): dense second label pack -> grouped bootstrap
+- The second label pack (311 frames, 509 in total with the first) is dense: frames are a few metres apart, so one
+  pothole appears in several consecutive frames (61 pothole boxes are far fewer distinct potholes).
+  `cross_eval --block-frames 80` resamples IDD frames in ~30 m blocks per drive (0.38 m per frame number, measured from
+  the inventory), so the intervals are not over-confident. Notebook 04 A3 uses it and reads `outputs/labels_v2`.
