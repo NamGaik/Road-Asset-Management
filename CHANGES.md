@@ -100,8 +100,6 @@ your real data to confirm.
   treated); summaries over all budgets and over budgets <= Rs 4 lakh. RUN on the repository data: results in
   `results/baselines/` and RESULTS.md §4b (the gain over simple baselines is small - see there).
   `scripts/plot_budget_curve.py` draws the paper figure.
-- `src/optimize/expert_compare.py`: blind, shuffled rating sheet for 1-2 engineers (`results/expert/expert_ratings.csv`,
-  18 damaged stretches) and the comparison (top-k overlap with each plan, Kendall tau-b between engineers). Needs people.
 - `src/cv/cross_eval.py --bootstrap N`: 95 % bootstrap intervals (images resampled) for AP@0.5 and frame AUROC.
 - `src/cv/train.py --optimizer`: fix the optimizer for seed repeats (runs 1 and 3 had 'auto' pick different ones);
   `src/cv/seed_summary.py`: mean +- sd over seeds (metrics JSONs or cross_eval rows named <model>_s<seed>).
@@ -118,3 +116,4 @@ your real data to confirm.
   pothole appears in several consecutive frames (61 pothole boxes are far fewer distinct potholes).
   `cross_eval --block-frames 80` resamples IDD frames in ~30 m blocks per drive (0.38 m per frame number, measured from
   the inventory), so the intervals are not over-confident. Notebook 04 A3 uses it and reads `outputs/labels_v2`.
+- Engineer comparison removed (not feasible for the team); the optimizer is evaluated against the baselines only.

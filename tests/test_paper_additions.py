@@ -1,11 +1,8 @@
-import itertools
-
 import numpy as np
 import pandas as pd
 
 from src.optimize import baselines as bl
 from src.optimize import budget_optimizer as bo
-from src.optimize.expert_compare import kendall_tau_b, top_k_hit
 from src.rag.faithfulness_agreement import cohen_kappa
 
 
@@ -39,24 +36,6 @@ def test_fill_in_order_skips_what_does_not_fit():
     cost = np.array([[0, 5], [0, 3], [0, 4]], float)
     sel = bl.fill_in_order([0, 1, 2], np.array([1, 1, 1]), cost, 8)
     assert list(sel) == [1, 1, 0]
-
-
-def test_kendall_tau_b_matches_definition():
-    assert kendall_tau_b([1, 2, 3, 4], [1, 2, 3, 4]) == 1.0
-    assert kendall_tau_b([1, 2, 3, 4], [4, 3, 2, 1]) == -1.0
-    x, y = [1, 2, 2, 3], [1, 3, 2, 2]
-    c = d = 0
-    for i, j in itertools.combinations(range(4), 2):
-        s = np.sign(x[i] - x[j]) * np.sign(y[i] - y[j])
-        c += s > 0
-        d += s < 0
-    assert abs(kendall_tau_b(x, y) - (c - d) / np.sqrt(5 * 5)) < 1e-12
-
-
-def test_top_k_hit():
-    rank = pd.Series({"a": 1, "b": 2, "c": 3, "d": 4})
-    assert top_k_hit({"a", "b"}, rank, 2) == 1.0
-    assert top_k_hit({"c", "d"}, rank, 2) == 0.0
 
 
 def test_cohen_kappa():
