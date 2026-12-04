@@ -179,7 +179,8 @@ def save_map(inv: pd.DataFrame, frames: pd.DataFrame, out: Path):
     except ImportError:
         print("(pip install folium for the damage map)")
         return
-    m = folium.Map(location=[frames.latitude.mean(), frames.longitude.mean()], zoom_start=15)
+    m = folium.Map(location=[frames.latitude.mean(), frames.longitude.mean()], zoom_start=15,
+                   tiles="Esri.WorldStreetMap")  # OSM tiles refuse pages opened from a file (HTTP 403)
 
     def colour(score):
         return "#1D9E75" if score < 5 else "#EF9F27" if score < 15 else "#E24B4A"
