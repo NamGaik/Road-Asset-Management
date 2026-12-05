@@ -118,7 +118,8 @@ def main():
 
     try:
         import folium
-        m = folium.Map(location=[frames.latitude.mean(), frames.longitude.mean()], zoom_start=14)
+        m = folium.Map(location=[frames.latitude.mean(), frames.longitude.mean()], zoom_start=14,
+                   tiles="Esri.WorldStreetMap")  # OSM tiles refuse pages opened from a file (HTTP 403)
         palette = ["#1D9E75", "#378ADD", "#BA7517", "#7F77DD"]
         for _, s in stretches.iterrows():
             sub = frames[frames.stretch_id == s.stretch_id]
